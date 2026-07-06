@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Voltz — Cloud Humans</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#00844F;
+  --brand-light:#E6F4EE;
+  --brand-dark:#005C37;
+  --brand-mid:#00A862;
+  --green:#22C55E;
+  --blue:#3B82F6;
+  --orange:#F97316;
+  --red:#EF4444;
+  --purple:#A855F7;
+  --gray-50:#F9FAFB;
+  --gray-100:#F3F4F6;
+  --gray-200:#E5E7EB;
+  --gray-300:#D1D5DB;
+  --gray-500:#6B7280;
+  --gray-700:#374151;
+  --gray-900:#111827;
+  --text:#1C1917;
+  --subtext:#78716C;
+}
+body{font-family:'DM Sans',sans-serif;background:#FAFAF9;color:var(--text);min-height:100vh}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;padding:16px 48px;background:#fff;border-bottom:1px solid var(--gray-200)}
+.header-logos{display:flex;align-items:center;gap:20px}
+.voltz-logo{display:flex;align-items:center;gap:8px}
+.voltz-logo-icon{width:36px;height:36px;background:var(--brand);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.voltz-logo-icon svg{width:22px;height:22px;fill:#fff}
+.voltz-name{font-size:22px;font-weight:700;color:var(--brand);letter-spacing:-0.5px}
+.logo-divider{width:1px;height:28px;background:var(--gray-200)}
+.ch-logo{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--gray-700)}
+.ch-dot{width:8px;height:8px;background:#FF6B35;border-radius:50%}
+.header-badge{background:var(--brand-light);color:var(--brand-dark);font-size:13px;font-weight:600;padding:6px 14px;border-radius:100px;border:1.5px solid #B8DECE}
+
+/* NAV TABS */
+.nav{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--gray-200)}
+.nav-inner{display:flex;padding:0 48px;gap:0}
+.nav-tab{padding:14px 20px;font-size:14px;font-weight:500;color:var(--gray-500);cursor:pointer;border-bottom:2.5px solid transparent;transition:all .2s;white-space:nowrap}
+.nav-tab:hover{color:var(--brand)}
+.nav-tab.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+
+/* CONTENT */
+.tab-content{display:none;padding:40px 48px 80px}
+.tab-content.active{display:block}
+
+/* PAGE TITLE */
+.page-title{margin-bottom:28px}
+.page-title h1{font-size:26px;font-weight:700;color:var(--gray-900);letter-spacing:-0.4px}
+.page-title .subtitle{font-size:14px;color:var(--subtext);margin-top:4px}
+.accent-line{width:36px;height:3px;background:var(--brand);border-radius:2px;margin-top:10px}
+
+/* TOGGLE (Cards/Fluxo) */
+.view-toggle{display:flex;gap:4px;margin-bottom:20px}
+.toggle-btn{padding:8px 16px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:1.5px solid var(--gray-200);background:#fff;color:var(--gray-500);transition:all .15s}
+.toggle-btn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* SCENARIO SELECTOR */
+.scenario-row{display:flex;align-items:center;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+.scenario-label{font-size:14px;color:var(--gray-500);font-weight:500}
+.scenario-btn{padding:7px 18px;border-radius:100px;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;border:2px solid transparent}
+.scenario-btn.active{background:var(--brand);color:#fff}
+.scenario-btn.inactive{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+.scenario-note{font-size:12px;color:var(--subtext)}
+
+/* HERO CARDS */
+.hero-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:40px}
+.hero-card{border-radius:12px;padding:24px;border:1.5px solid var(--gray-200);background:#fff}
+.hero-card.featured{background:var(--brand);border-color:var(--brand);color:#fff}
+.hero-card-label{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;opacity:.7;margin-bottom:8px}
+.hero-card.featured .hero-card-label{color:rgba(255,255,255,.75)}
+.hero-card-pct{font-size:48px;font-weight:700;letter-spacing:-2px;line-height:1}
+.hero-card.featured .hero-card-pct{color:#fff}
+.hero-card-pct.green{color:var(--brand)}
+.hero-card-pct.dark-green{color:var(--brand-dark)}
+.hero-card-pct.purple{color:var(--purple)}
+.hero-card-desc{font-size:12px;color:var(--subtext);margin-top:8px;line-height:1.4}
+.hero-card.featured .hero-card-desc{color:rgba(255,255,255,.7)}
+.hero-badge{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:100px;font-size:11px;font-weight:600;background:rgba(255,255,255,.2);color:#fff}
+.hero-card-border-green{border-bottom:4px solid var(--brand)}
+.hero-card-border-dark{border-bottom:4px solid var(--brand-dark)}
+.hero-card-border-purple{border-bottom:4px solid var(--purple)}
+
+/* COMPOSITION SECTION */
+.section-title{font-size:18px;font-weight:700;color:var(--gray-900);margin-bottom:6px}
+.section-accent{width:28px;height:3px;background:var(--brand);border-radius:2px;margin-bottom:20px}
+.class-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:40px}
+.class-card{border-radius:10px;padding:20px;background:#fff;border:1.5px solid var(--gray-200);border-top:4px solid currentColor}
+.class-card.c-green{color:var(--green)}
+.class-card.c-blue{color:var(--blue)}
+.class-card.c-orange{color:var(--orange)}
+.class-card.c-purple{color:var(--purple)}
+.class-card.c-red{color:var(--red)}
+.class-card-header{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin-bottom:8px}
+.class-dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.class-pct{font-size:32px;font-weight:700;line-height:1}
+.class-tickets{font-size:12px;color:var(--subtext);margin-top:4px}
+.class-desc{font-size:11px;color:var(--subtext);margin-top:6px;line-height:1.4}
+
+/* CALC SECTION */
+.calc-section{margin-top:8px}
+.calc-title{font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--gray-500);margin-bottom:12px}
+.calc-table{width:100%;border-collapse:collapse;font-size:13px}
+.calc-table th{text-align:left;padding:8px 10px;font-size:11px;font-weight:600;color:var(--gray-500);letter-spacing:.4px;text-transform:uppercase;border-bottom:2px solid var(--gray-200)}
+.calc-table td{padding:10px 10px;border-bottom:1px solid var(--gray-100);vertical-align:middle}
+.calc-table tr:last-child td{border-bottom:none;font-weight:700;background:var(--gray-50)}
+.calc-class-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.calc-bar-wrap{width:120px;height:8px;background:var(--gray-100);border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle}
+.calc-bar-fill{height:100%;border-radius:4px;background:var(--brand)}
+.calc-ret{font-weight:600;color:var(--gray-700)}
+.calc-result{font-weight:700;color:var(--brand)}
+.calc-tickets{font-size:11px;color:var(--subtext)}
+
+/* ------- TAB 2: COMPOSIÇÃO DA BASE ------- */
+.tags-list{display:flex;flex-direction:column;gap:0}
+.tag-row{border-bottom:1px solid var(--gray-100);padding:16px 0;display:flex;align-items:flex-start;gap:16px;cursor:pointer}
+.tag-row:hover{background:var(--gray-50);margin:0 -12px;padding:16px 12px}
+.tag-expand-btn{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--gray-200);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--gray-400);font-size:11px;transition:all .15s;cursor:pointer;margin-top:2px}
+.tag-expand-btn.open{background:var(--brand);border-color:var(--brand);color:#fff}
+.tag-main{flex:1;min-width:0}
+.tag-name{font-size:14px;font-weight:600;color:var(--gray-900);margin-bottom:3px}
+.tag-desc{font-size:12px;color:var(--subtext);line-height:1.4;display:none}
+.tag-row.open .tag-desc{display:block}
+.tag-bar-area{width:260px;flex-shrink:0}
+.tag-bar-outer{height:8px;background:var(--gray-100);border-radius:4px;margin-bottom:6px;overflow:hidden}
+.tag-bar-fill{height:100%;border-radius:4px}
+.tag-pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag-pill{padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600}
+.pill-green{background:#DCFCE7;color:#166534}
+.pill-blue{background:#DBEAFE;color:#1E40AF}
+.pill-orange{background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA}
+.pill-purple{background:#F3E8FF;color:#7C3AED}
+.pill-red{background:#FEE2E2;color:#B91C1C}
+.pill-gray{background:var(--gray-100);color:var(--gray-700)}
+.pill-api{background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0;font-size:10px}
+.tag-pct-badge{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;min-width:80px}
+.tag-pct{font-size:15px;font-weight:700;color:var(--gray-800)}
+.tag-class-badge{padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600}
+
+/* ------- TAB 3: MAPA DE INTEGRAÇÕES ------- */
+.mapa-toggle{display:flex;gap:4px;margin-bottom:24px}
+.mapa-legend{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:24px;padding:12px 16px;background:#fff;border:1px solid var(--gray-200);border-radius:10px;font-size:12px}
+.legend-item{display:flex;align-items:center;gap:6px;color:var(--gray-600)}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+.mapa-graph{display:flex;gap:0;align-items:flex-start;padding:16px 0}
+.mapa-left{width:320px;flex-shrink:0;display:flex;flex-direction:column;gap:8px;padding-right:0}
+.mapa-mid{flex:1;min-width:80px;position:relative;align-self:stretch}
+.mapa-right{width:320px;flex-shrink:0;display:flex;flex-direction:column;gap:8px;padding-left:0}
+.mapa-topic{padding:10px 14px;border-radius:8px;border:2px solid var(--brand);background:#fff;font-size:13px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.mapa-topic.no-api{border-color:var(--brand-light);background:var(--brand-light);color:var(--brand-dark)}
+.mapa-topic-count{font-size:11px;font-weight:700;color:var(--brand);background:var(--brand-light);padding:2px 6px;border-radius:4px}
+.mapa-endpoint{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;background:#fff;border:1.5px solid var(--gray-200);font-size:13px;font-weight:500}
+.endpoint-badge{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.badge-r{background:#DBEAFE;color:#1D4ED8;border:1.5px solid #93C5FD}
+.badge-w{background:#FFF7ED;color:#C2410C;border:1.5px solid #FED7AA}
+.mapa-svg{width:100%;height:100%;position:absolute;top:0;left:0}
+
+/* Mapa list view */
+.mapa-list{display:flex;flex-direction:column;gap:16px}
+.mapa-group{background:#fff;border:1.5px solid var(--gray-200);border-radius:10px;overflow:hidden}
+.mapa-group-header{padding:14px 20px;background:var(--brand-light);font-size:14px;font-weight:700;color:var(--brand-dark);border-bottom:1px solid #B8DECE;display:flex;justify-content:space-between;align-items:center}
+.mapa-group-row{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--gray-100);font-size:13px}
+.mapa-group-row:last-child{border-bottom:none}
+.mapa-class-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.mapa-endpoints-wrap{display:flex;flex-wrap:wrap;gap:4px}
+.mapa-ep-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;background:var(--gray-100);color:var(--gray-700)}
+.humano-pill{background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600}
+.ids-pill{background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0;padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-logos">
+    <div class="voltz-logo">
+      <div class="voltz-logo-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M13 2L4.5 13.5H11L10 22L19.5 10H13L13 2Z"/>
+        </svg>
+      </div>
+      <span class="voltz-name">Voltz</span>
+    </div>
+    <div class="logo-divider"></div>
+    <div class="ch-logo">
+      <div class="ch-dot"></div>
+      cloudhumans
+    </div>
+  </div>
+  <div class="header-badge">Diagnóstico Voltz · 915 conversas analisadas</div>
+</header>
+
+<!-- NAV TABS -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-tab active" onclick="switchTab('visao-geral', this)">Visão geral</div>
+    <div class="nav-tab" onclick="switchTab('composicao', this)">Composição da base</div>
+    <div class="nav-tab" onclick="switchTab('mapa', this)">Mapa de Integrações</div>
+  </div>
+</nav>
+
+<!-- ===== TAB 1: VISÃO GERAL ===== -->
+<div id="tab-visao-geral" class="tab-content active">
+  <div class="page-title">
+    <h1>Diagnóstico Automatizado — Voltz</h1>
+    <div class="subtitle">915 conversas úteis · 38 temas · Grupo Energisa · parcelamento de faturas via WhatsApp</div>
+    <div class="accent-line"></div>
+  </div>
+
+  <div class="scenario-row">
+    <span class="scenario-label">Cenário:</span>
+    <button class="scenario-btn active" id="btn-lanc" onclick="setScenario('lanc')">No lançamento</button>
+    <button class="scenario-btn inactive" id="btn-alvo" onclick="setScenario('alvo')">Alvo</button>
+    <span class="scenario-note">↳ ajuste integração por integração no Mapa</span>
+  </div>
+
+  <!-- HERO CARDS -->
+  <div class="hero-cards">
+    <!-- Card 1: TETO PROJETADO -->
+    <div class="hero-card featured">
+      <div class="hero-card-label">Teto Projetado</div>
+      <div class="hero-card-pct" id="hero-teto">51%</div>
+      <div class="hero-card-desc" id="hero-teto-desc">Faixa conservadora no lançamento: 36–51%</div>
+      <span class="hero-badge" id="hero-teto-badge">potencial até 72% (alvo)</span>
+    </div>
+    <!-- Card 2: NO LANÇAMENTO -->
+    <div class="hero-card hero-card-border-green">
+      <div class="hero-card-label">No Lançamento</div>
+      <div class="hero-card-pct green" id="hero-lanc">51%</div>
+      <div class="hero-card-desc" id="hero-lanc-desc">IDS configurada + API Voltz para consulta de dados da conta</div>
+    </div>
+    <!-- Card 3: ALVO -->
+    <div class="hero-card hero-card-border-dark">
+      <div class="hero-card-label">Alvo (Potencial)</div>
+      <div class="hero-card-pct dark-green" id="hero-alvo">72%</div>
+      <div class="hero-card-desc" id="hero-alvo-desc">IDS madura + API Voltz completa para consulta e ações</div>
+    </div>
+    <!-- Card 4: HUMANO OBRIGATÓRIO -->
+    <div class="hero-card hero-card-border-purple">
+      <div class="hero-card-label">⚠ Humano Obrigatório</div>
+      <div class="hero-card-pct purple">0,5%</div>
+      <div class="hero-card-desc">5 tickets · falha técnica N3 + ruído fora de escopo</div>
+    </div>
+  </div>
+
+  <!-- COMPOSIÇÃO POR NATUREZA -->
+  <div class="section-title">Composição por natureza da demanda</div>
+  <div class="section-accent"></div>
+  <div class="class-cards">
+    <div class="class-card c-green">
+      <div class="class-card-header"><div class="class-dot"></div>Conteúdo</div>
+      <div class="class-pct">36,8%</div>
+      <div class="class-tickets">337 tickets</div>
+      <div class="class-desc">Dúvidas respondíveis pela IDS sem acesso a dados da conta. Retenção no lançamento: 80%</div>
+    </div>
+    <div class="class-card c-blue">
+      <div class="class-card-header"><div class="class-dot"></div>Visualização</div>
+      <div class="class-pct">46,6%</div>
+      <div class="class-tickets">426 tickets</div>
+      <div class="class-desc">Usuário quer VER dados da conta (status, parcelas, boletos). Requer API Voltz. Retenção: 35% → 65%</div>
+    </div>
+    <div class="class-card c-orange">
+      <div class="class-card-header"><div class="class-dot"></div>Edição</div>
+      <div class="class-pct">16,1%</div>
+      <div class="class-tickets">147 tickets</div>
+      <div class="class-desc">Usuário quer AGIR na conta (pagar, assinar, cancelar). Requer API Voltz write. Retenção: 35% → 65%</div>
+    </div>
+    <div class="class-card c-purple">
+      <div class="class-card-header"><div class="class-dot"></div>Escalonado N3</div>
+      <div class="class-pct">0,2%</div>
+      <div class="class-tickets">2 tickets</div>
+      <div class="class-desc">Problemas técnicos sistêmicos. Requer investigação especializada. Humano sempre.</div>
+    </div>
+    <div class="class-card c-red">
+      <div class="class-card-header"><div class="class-dot"></div>Ruído</div>
+      <div class="class-pct">0,3%</div>
+      <div class="class-tickets">3 tickets</div>
+      <div class="class-desc">Fora do escopo da Voltz (confunde serviço com banco, agência física Energisa).</div>
+    </div>
+  </div>
+
+  <!-- CALCULATION -->
+  <div class="calc-section">
+    <div class="calc-title" id="calc-heading">COMO CHEGAMOS A 51%</div>
+    <table class="calc-table">
+      <thead>
+        <tr>
+          <th>Classe</th>
+          <th>% da base · Tickets</th>
+          <th>× Retenção</th>
+          <th>=</th>
+          <th>Contribuição</th>
+          <th>Tickets retidos</th>
+        </tr>
+      </thead>
+      <tbody id="calc-tbody">
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== TAB 2: COMPOSIÇÃO DA BASE ===== -->
+<div id="tab-composicao" class="tab-content">
+  <div class="page-title">
+    <h1>Composição da base</h1>
+    <div class="subtitle">38 temas identificados · ordenados por volume</div>
+    <div class="accent-line"></div>
+  </div>
+
+  <div style="font-size:12px;color:var(--subtext);margin-bottom:12px">↓ Clique em qualquer tema para expandir a descrição</div>
+  <div class="tags-list" id="tags-list"></div>
+</div>
+
+<!-- ===== TAB 3: MAPA DE INTEGRAÇÕES ===== -->
+<div id="tab-mapa" class="tab-content">
+  <div class="page-title">
+    <h1>Mapa de Integrações</h1>
+    <div class="subtitle">1 sistema de integração · API Voltz · 424 tickets desbloqueáveis (46,3% da base)</div>
+    <div class="accent-line"></div>
+  </div>
+
+  <div class="mapa-toggle">
+    <button class="toggle-btn active" id="btn-grafo" onclick="setMapaView('grafo')">↝ Grafo</button>
+    <button class="toggle-btn" id="btn-lista" onclick="setMapaView('lista')">≡ Lista detalhada</button>
+  </div>
+
+  <!-- GRAFO VIEW -->
+  <div id="mapa-grafo-view">
+    <div class="mapa-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--brand);border:2px solid var(--brand)"></div>Tema com integração necessária</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--brand-light);border:2px solid var(--brand-light)"></div>Tema sem integração (IDS/Humano)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#DBEAFE;border:2px solid #93C5FD"></div>Endpoint read (R)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#FFF7ED;border:2px solid #FED7AA"></div>Endpoint write (W)</div>
+    </div>
+
+    <div class="mapa-graph" id="mapa-graph-container">
+      <div class="mapa-left" id="mapa-left"></div>
+      <div class="mapa-mid" id="mapa-mid" style="position:relative;width:120px;min-height:400px">
+        <svg id="mapa-svg" style="position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible"></svg>
+      </div>
+      <div class="mapa-right" id="mapa-right"></div>
+    </div>
+  </div>
+
+  <!-- LISTA VIEW -->
+  <div id="mapa-lista-view" style="display:none">
+    <div class="mapa-list" id="mapa-list-content"></div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const TAGS = [
+  {tag:"Consultar parcelamento ativo",cls:"Visualização",tickets:263,pct:0.2874,desc:"Cliente com acordo Voltz ativo quer saber o status: saldo restante, valor da próxima parcela, quantas faltam ou histórico de pagamentos. No WhatsApp: «Quanto falta pra quitar meu parcelamento» · «Dúvidas sobre o acordo» · «Quero ver minhas parcelas». Hoje: Voltzer coleta CPF, acessa o sistema manualmente e informa os dados da conta.",retLanc:0.35,retAlvo:0.65,mecanismo:"integracao",apis:["API Voltz — read"]},
+  {tag:"Link contrato não recebido",cls:"Visualização",tickets:116,pct:0.1268,desc:"Após fechar o acordo, a Voltz envia link de assinatura digital do contrato via WhatsApp. O cliente abre atendimento porque o link não chegou ou não consegue abrir. No WhatsApp: «Não recebi o link de assinatura» · «Assinar contrato» · «O link não chegou». Hoje: Voltzer verifica CPF, confere se o contrato foi gerado e reenvia o link.",retLanc:0.35,retAlvo:0.65,mecanismo:"integracao",apis:[]},
+  {tag:"Informações gerais parcelamento",cls:"Conteúdo",tickets:111,pct:0.1213,desc:"Cliente que recebeu mensagem da Voltz ou está pesquisando quer entender o produto: taxas, prazos, condições gerais, se a UC está contemplada. No WhatsApp: «Como funciona esse parcelamento?» · «É possível parcelamento por essa empresa?» · «Vocês parcelam a conta da Energisa?». Hoje: Voltzer explica o produto com informações padrão.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Antecipar ou pagar parcelas",cls:"Edição",tickets:93,pct:0.1016,desc:"Cliente com acordo ativo quer quitar parcelas antes do prazo (com desconto de juros) ou pagar uma parcela específica que venceu. No WhatsApp: «Gostaria de antecipar parcelas» · «Quero quitar meu parcelamento de uma vez» · «Quanto fica se eu pagar tudo agora?». Hoje: Voltzer coleta CPF, calcula valor com desconto e gera boleto ou PIX.",retLanc:0.35,retAlvo:0.65,mecanismo:"integracao",apis:["API Voltz — write"]},
+  {tag:"Simular ou iniciar parcelamento",cls:"Conteúdo",tickets:70,pct:0.0765,desc:"Cliente quer saber se sua UC Energisa é elegível e quais as condições disponíveis (parcelas, entrada, taxa). Muitos chegam com código de campanha Voltz. No WhatsApp: «Simular parcelamento» · «Recebi mensagem com Cód: VLTZ220» · «Quero ver as condições da minha fatura». Hoje: Voltzer explica as 3 formas de simular (app, Gisa, portal) e verifica elegibilidade.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Contato via telefone",cls:"Conteúdo",tickets:52,pct:0.0568,desc:"Cliente quer saber se há número de telefone, 0800 ou outro canal além do WhatsApp para entrar em contato com a Voltz. No WhatsApp: «Tem um telefone para ligar?» · «Como falo com vocês fora do WhatsApp?» · «Tem atendimento por ligação?». Hoje: Voltzer informa os canais disponíveis de atendimento.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Assinar contrato de parcelamento",cls:"Edição",tickets:37,pct:0.0404,desc:"Após fechar o acordo, cliente precisa concluir a assinatura digital para oficializar o parcelamento. Pode estar com dificuldade técnica ou não saber como acessar. No WhatsApp: «Preciso assinar o contrato e não consigo acesso» · «Como faço para assinar?» · «Quero concluir o contrato». Hoje: Voltzer verifica status da assinatura e reorienta ou reenvia.",retLanc:0.35,retAlvo:0.65,mecanismo:"integracao",apis:["API Voltz — write"]},
+  {tag:"Cobertura do seguro",cls:"Conteúdo",tickets:32,pct:0.0350,desc:"Cliente pergunta o que está incluído no produto Fatura Protegida: coberturas, condições de acionamento, sinistros elegíveis. No WhatsApp: «O que cobre o seguro?» · «Fatura Protegida cobre desemprego?» · «Quais são as coberturas disponíveis?». Hoje: Voltzer responde com informações do produto a partir do FAQ.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Religação pós-parcelamento",cls:"Conteúdo",tickets:25,pct:0.0273,desc:"Cliente que estava com energia cortada fechou o parcelamento e quer saber quando a luz volta. No WhatsApp: «Quanto tempo para a religação?» · «Fiz o parcelamento hoje, quando volta a energia?» · «Já assinei o contrato, e a religação?». Hoje: Voltzer informa que a religação é responsabilidade da Energisa e comunica o prazo padrão.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Status negociação/acordo",cls:"Visualização",tickets:17,pct:0.0186,desc:"Cliente finalizou proposta de parcelamento mas não tem certeza se o acordo foi efetivado. Quer confirmação antes de aguardar boleto ou religação. No WhatsApp: «Meu acordo foi confirmado?» · «Status da minha negociação» · «O parcelamento foi aprovado?». Hoje: Voltzer consulta o sistema e confirma se o acordo está ativo.",retLanc:0.35,retAlvo:0.65,mecanismo:"integracao",apis:[]},
+  {tag:"Segunda via / boleto / PIX",cls:"Visualização",tickets:14,pct:0.0153,desc:"Cliente não encontrou ou perdeu o boleto/código PIX de uma parcela e precisa de segunda via para pagar. No WhatsApp: «Me manda o boleto da parcela desse mês» · «Preciso do QR code PIX» · «Os boletos pra eu pagar». Hoje: Voltzer coleta CPF, identifica parcela pendente e gera segunda via.",retLanc:0.35,retAlvo:0.65,mecanismo:"integracao",apis:["API Voltz — read"]},
+  {tag:"Cancelar parcelamento",cls:"Edição",tickets:10,pct:0.0109,desc:"Cliente quer encerrar o acordo já contratado — arrependimento, conseguiu quitar à vista na Energisa, ou discordância das condições. No WhatsApp: «Quero cancelar parcelamento, como faço?» · «Não quero mais o parcelamento» · «Como cancelo meu acordo?». Hoje: Voltzer avalia situação e executa ou encaminha conforme política de cancelamento.",retLanc:0.35,retAlvo:0.65,mecanismo:"integracao",apis:["API Voltz — write"]},
+  {tag:"Falta de energia - ação imediata",cls:"Conteúdo",tickets:9,pct:0.0098,desc:"Cliente com parcelamento ativo fica sem luz e abre o WhatsApp da Voltz para saber o que fazer ou se o corte está relacionado ao acordo. No WhatsApp: «Estou sem luz, o que faço?» · «Fiz o parcelamento mas cortaram minha energia». Hoje: Voltzer orienta sobre procedimentos padrão com a distribuidora Energisa.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Solicitar antecipação recebíveis",cls:"Conteúdo",tickets:8,pct:0.0087,desc:"Pergunta sobre o produto de antecipação de recebíveis da Voltz Empresas — como funciona, requisitos, prazos. No WhatsApp: «Antecipação de recebíveis» · «Como solicitar antecipação?» · «Quero antecipar meus recebíveis». Hoje: Voltzer explica o processo e os requisitos do produto PJ.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Dúvida sobre fatura",cls:"Visualização",tickets:8,pct:0.0087,desc:"Cliente tem dúvidas sobre a fatura que originou o débito parcelado: valor, período cobrado, risco de novo corte durante o acordo. No WhatsApp: «Minha fatura está atrasada, posso pagar dia 31?» · «Parcelei a fatura vencida, tem risco de corte?». Hoje: Voltzer explica a fatura e as condições durante o período de parcelamento ativo.",retLanc:0.35,retAlvo:0.65,mecanismo:"integracao",apis:[]},
+  {tag:"Abertura conta empresarial",cls:"Conteúdo",tickets:6,pct:0.0066,desc:"Empresa quer entender como funciona o parcelamento Voltz para pessoa jurídica: elegibilidade, processo, condições. No WhatsApp: «É possível parcelamento por essa empresa?» · «Voltz Empresas — como funciona?» · «Posso parcelar com CNPJ?». Hoje: Voltzer explica as condições do produto Voltz Empresas.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Prazo limpeza Serasa",cls:"Conteúdo",tickets:6,pct:0.0066,desc:"Cliente negativado em função de fatura Energisa pergunta, após fechar parcelamento ou pagar, quanto tempo leva para sair do Serasa/SPC. No WhatsApp: «Meu nome está no Serasa, quando limpa?» · «Paguei a parcela, quando sai do SPC?» · «Quanto tempo demora pra retirar do Serasa?». Hoje: Voltzer informa o prazo padrão de limpeza após confirmação do pagamento.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Reparcelamento / novo acordo",cls:"Edição",tickets:5,pct:0.0055,desc:"Cliente com parcelamento ativo quer renegociar condições, modificar o acordo existente ou fazer novo parcelamento para outros débitos. No WhatsApp: «Quero renegociar meu acordo» · «Tenho outro débito, posso parcelar também?». Hoje: Voltzer avalia situação da conta e propõe novo acordo via sistema.",retLanc:0.35,retAlvo:0.65,mecanismo:"integracao",apis:["API Voltz — write"]},
+  {tag:"Verificação de legitimidade e bloqueio",cls:"Conteúdo",tickets:4,pct:0.0044,desc:"Cliente recebeu mensagem da Voltz e quer confirmar se é legítima antes de passar dados. No WhatsApp: «Isso é golpe?» · «Como sei que vocês são da Energisa?» · «Meu banco bloqueou o pagamento». Hoje: Voltzer confirma autenticidade do contato e orienta sobre o processo seguro.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Data vencimento parcelamento",cls:"Visualização",tickets:4,pct:0.0044,desc:"Cliente quer saber a data exata de vencimento do acordo ou de cada parcela para se planejar. No WhatsApp: «Quando vence meu parcelamento?» · «Qual a data da próxima parcela?». Hoje: Voltzer coleta CPF, consulta o sistema e informa a data de vencimento.",retLanc:0.35,retAlvo:0.65,mecanismo:"integracao",apis:[]},
+  {tag:"Análise de crédito com restrições",cls:"Conteúdo",tickets:3,pct:0.0033,desc:"Cliente com restrições cadastrais (Serasa, SPC) pergunta se consegue fechar parcelamento e como funciona a análise de crédito nessa situação. No WhatsApp: «Tenho nome sujo, consigo parcelar?» · «Como funciona com restrições?». Hoje: Voltzer explica as regras de elegibilidade e análise de crédito da Voltz.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Informações sobre cartão de crédito",cls:"Ruído",tickets:2,pct:0.0022,desc:"Cliente confundiu a Voltz com banco ou fintech de cartão de crédito. Fora do escopo — Voltz é fintech de parcelamento de faturas de energia, não emite cartões. Hoje: Voltzer esclarece o escopo do produto.",retLanc:0,retAlvo:0,mecanismo:"ruido",apis:[]},
+  {tag:"Falha recepção CNAB 240",cls:"Escalonado N3",tickets:2,pct:0.0022,desc:"Falha técnica em integração bancária (CNAB 240) — processamento automático de pagamentos não reconheceu o arquivo. Requer investigação de logs, validação de conexões e decisão de time técnico. Não tem resolução via atendimento ao cliente.",retLanc:0,retAlvo:0,mecanismo:"n3",apis:[]},
+  {tag:"Elegibilidade para novo crédito",cls:"Conteúdo",tickets:2,pct:0.0022,desc:"Cliente quer saber se pode contratar novo produto Voltz após quitar o parcelamento anterior ou enquanto está ativo. No WhatsApp: «Posso fazer novo parcelamento?» · «Quando posso usar novamente?». Hoje: Voltzer explica as condições e regras de elegibilidade.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Opções de pagamento",cls:"Conteúdo",tickets:2,pct:0.0022,desc:"Cliente quer saber quais formas de pagamento são aceitas para as parcelas: boleto, PIX, débito automático, cartão. No WhatsApp: «Posso pagar no débito automático?» · «Aceita cartão de crédito?». Hoje: Voltzer informa os métodos disponíveis.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Acompanhamento de chamados vencidos",cls:"Visualização",tickets:2,pct:0.0022,desc:"Cliente abriu solicitação anteriormente e quer saber o status — se foi processada, quando será resolvida. No WhatsApp: «Quero saber sobre meu chamado» · «O que aconteceu com minha solicitação?». Hoje: Voltzer consulta o sistema e atualiza o cliente sobre o andamento.",retLanc:0.35,retAlvo:0.65,mecanismo:"integracao",apis:[]},
+  {tag:"Consulta de endereço do imóvel",cls:"Visualização",tickets:1,pct:0.0011,desc:"Cliente quer confirmar qual o endereço do imóvel vinculado ao débito que está sendo parcelado — comum em casos de imóvel herdado ou mudança recente. No WhatsApp: «Qual o endereço cadastrado no meu acordo?». Hoje: Voltzer consulta o sistema e confirma os dados.",retLanc:0.35,retAlvo:0.65,mecanismo:"integracao",apis:[]},
+  {tag:"Significado status 'inativa'",cls:"Conteúdo",tickets:1,pct:0.0011,desc:"Cliente vê o status «inativa» na conta ou no acordo e não entende o que significa nem o que deve fazer. No WhatsApp: «Minha conta aparece como inativa, o que isso significa?». Hoje: Voltzer explica o significado do status e os passos para regularização.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"O que são encargos remuneratórios?",cls:"Conteúdo",tickets:1,pct:0.0011,desc:"Cliente não entende o termo «encargos remuneratórios» que aparece na fatura ou no contrato de parcelamento. No WhatsApp: «O que são encargos remuneratórios?» · «Por que tem esse valor na minha fatura?». Hoje: Voltzer explica o conceito e como incide no parcelamento.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Dúvida conta solar alta",cls:"Conteúdo",tickets:1,pct:0.0011,desc:"Cliente com energia solar ainda recebe conta alta e não entende por quê — confusão sobre compensação de créditos, tarifa de distribuição e bandeiras. No WhatsApp: «Tenho solar mas minha conta continua alta». Hoje: Voltzer explica o funcionamento da compensação e os encargos obrigatórios.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Verificação de acordo vinculado",cls:"Visualização",tickets:1,pct:0.0011,desc:"Cliente quer confirmar se existe algum acordo de parcelamento vinculado ao seu CPF — comum em casos de terceiros que fizeram o acordo ou após mudança de titularidade. No WhatsApp: «Tem algum parcelamento no meu CPF?». Hoje: Voltzer consulta o sistema pelo CPF e informa se há acordo ativo.",retLanc:0.35,retAlvo:0.65,mecanismo:"integracao",apis:[]},
+  {tag:"Remover chave PIX cadastrada",cls:"Edição",tickets:1,pct:0.0011,desc:"Cliente quer remover ou alterar a chave PIX cadastrada na conta Voltz. No WhatsApp: «Quero remover minha chave PIX» · «Como mudo meu PIX cadastrado?». Hoje: Voltzer verifica os dados e executa a alteração no sistema.",retLanc:0.35,retAlvo:0.65,mecanismo:"integracao",apis:["API Voltz — write"]},
+  {tag:"Prorrogação de aviso de corte",cls:"Conteúdo",tickets:1,pct:0.0011,desc:"Cliente recebeu aviso de corte e quer entender se o parcelamento ativo prorroga automaticamente o prazo ou se precisa fazer algo. No WhatsApp: «Recebi aviso de corte mesmo com parcelamento, o que faço?». Hoje: Voltzer explica as regras de prorrogação de aviso durante parcelamento ativo.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Adicionar contato em conta terceiros",cls:"Edição",tickets:1,pct:0.0011,desc:"Cliente quer adicionar número de telefone em conta que pertence a outra pessoa — comum em casos de familiar ou procurador. Requer verificação de autorização do titular. No WhatsApp: «Quero adicionar meu número na conta da minha mãe». Hoje: Voltzer verifica autorização e executa a alteração.",retLanc:0.35,retAlvo:0.65,mecanismo:"integracao",apis:["API Voltz — write"]},
+  {tag:"Dúvida sobre produto",cls:"Conteúdo",tickets:1,pct:0.0011,desc:"Cliente quer entender características e funcionamento de produto específico da Voltz (ex: Plano Proteção Premiada) — coberturas, custo, como acionar. No WhatsApp: «Como funciona a Proteção Premiada?» · «Vale a pena contratar?». Hoje: Voltzer explica os benefícios e condições do produto.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Prazo de crédito PIX",cls:"Conteúdo",tickets:1,pct:0.0011,desc:"Cliente pagou a parcela via PIX e quer saber quando o crédito cai na conta ou quando a quitação é reconhecida no sistema. No WhatsApp: «Paguei no PIX, quando confirma?» · «Quanto tempo leva o crédito do PIX?». Hoje: Voltzer informa o prazo padrão de reconhecimento do pagamento.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Assistência técnica regional",cls:"Conteúdo",tickets:1,pct:0.0011,desc:"Cliente quer saber se há assistência técnica ou atendimento presencial da Voltz na sua cidade ou região. No WhatsApp: «Tem atendimento presencial perto de mim?» · «Como acesso suporte na minha cidade?». Hoje: Voltzer informa que o atendimento é 100% digital via WhatsApp.",retLanc:0.80,retAlvo:0.85,mecanismo:"ids",apis:[]},
+  {tag:"Busca de agência física Energisa",cls:"Ruído",tickets:1,pct:0.0011,desc:"Cliente confundiu a Voltz com a Energisa e quer encontrar agência presencial da distribuidora. Fora do escopo — Voltz é fintech digital, não distribuidora de energia. Hoje: Voltzer esclarece e redireciona para os canais da Energisa.",retLanc:0,retAlvo:0,mecanismo:"ruido",apis:[]}
+];
+
+const CLS_COLORS = {
+  "Conteúdo":"var(--green)",
+  "Visualização":"var(--blue)",
+  "Edição":"var(--orange)",
+  "Escalonado N3":"var(--purple)",
+  "Ruído":"var(--red)"
+};
+const CLS_PILL = {
+  "Conteúdo":"pill-green",
+  "Visualização":"pill-blue",
+  "Edição":"pill-orange",
+  "Escalonado N3":"pill-purple",
+  "Ruído":"pill-red"
+};
+const CLS_BAR = {
+  "Conteúdo":"#22C55E",
+  "Visualização":"#3B82F6",
+  "Edição":"#F97316",
+  "Escalonado N3":"#A855F7",
+  "Ruído":"#EF4444"
+};
+
+// CALC TABLE DATA
+const CALC = {
+  lanc:{
+    rows:[
+      {cls:"Conteúdo", pct:36.8, tix:337, ret:80, contrib:29.5, retTix:270},
+      {cls:"Visualização", pct:46.6, tix:426, ret:35, contrib:16.3, retTix:149},
+      {cls:"Edição", pct:16.1, tix:147, ret:35, contrib:5.6, retTix:51},
+      {cls:"Ruído", pct:0.3, tix:3, ret:0, contrib:0, retTix:0},
+      {cls:"Escalonado N3", pct:0.2, tix:2, ret:0, contrib:0, retTix:0},
+    ],
+    total:51
+  },
+  alvo:{
+    rows:[
+      {cls:"Conteúdo", pct:36.8, tix:337, ret:85, contrib:31.3, retTix:286},
+      {cls:"Visualização", pct:46.6, tix:426, ret:65, contrib:30.3, retTix:277},
+      {cls:"Edição", pct:16.1, tix:147, ret:65, contrib:10.4, retTix:96},
+      {cls:"Ruído", pct:0.3, tix:3, ret:0, contrib:0, retTix:0},
+      {cls:"Escalonado N3", pct:0.2, tix:2, ret:0, contrib:0, retTix:0},
+    ],
+    total:72
+  }
+};
+
+let currentScenario = 'lanc';
+let currentMapaView = 'grafo';
+
+// ===== TABS =====
+function switchTab(id, el){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='composicao') renderTags();
+  if(id==='mapa') renderMapa();
+}
+
+// ===== SCENARIO =====
+function setScenario(s){
+  currentScenario = s;
+  const isAlvo = s==='alvo';
+  document.getElementById('btn-lanc').className='scenario-btn'+(isAlvo?' inactive':' active');
+  document.getElementById('btn-alvo').className='scenario-btn'+(isAlvo?' active':' inactive');
+  
+  document.getElementById('hero-teto').textContent = isAlvo ? '72%' : '51%';
+  document.getElementById('hero-teto-desc').textContent = isAlvo 
+    ? 'Teto máximo com integração completa API Voltz' 
+    : 'Faixa conservadora no lançamento: 36–51%';
+  document.getElementById('hero-teto-badge').style.display = isAlvo ? 'none' : 'inline-block';
+  document.getElementById('calc-heading').textContent = isAlvo ? 'COMO CHEGAMOS A 72%' : 'COMO CHEGAMOS A 51%';
+  renderCalcTable(isAlvo ? 'alvo' : 'lanc');
+}
+
+// ===== CALC TABLE =====
+function renderCalcTable(scenario){
+  const data = CALC[scenario];
+  const tbody = document.getElementById('calc-tbody');
+  const maxContrib = Math.max(...data.rows.map(r=>r.contrib));
+  tbody.innerHTML = data.rows.map(r=>{
+    const barW = maxContrib>0 ? Math.round(r.contrib/maxContrib*100) : 0;
+    return `<tr>
+      <td><span class="calc-class-pill" style="background:${CLS_COLORS[r.cls]}20;color:${CLS_COLORS[r.cls]};border:1.5px solid ${CLS_COLORS[r.cls]}50">${r.cls}</span></td>
+      <td><span style="font-weight:600">${r.pct.toFixed(1)}%</span> <span class="calc-tickets">· ${r.tix}t</span></td>
+      <td class="calc-ret">× ${r.ret}%</td>
+      <td>=</td>
+      <td>
+        <span class="calc-result">${r.contrib.toFixed(1)}pp</span>
+        <span style="margin-left:8px"><span class="calc-bar-wrap"><span class="calc-bar-fill" style="width:${barW}%"></span></span></span>
+      </td>
+      <td class="calc-tickets">~${r.retTix}t</td>
+    </tr>`;
+  }).join('') + `<tr>
+    <td colspan="4" style="font-weight:700;color:var(--gray-700)">Potencial de automação</td>
+    <td class="calc-result" style="font-size:18px">${data.total}%</td>
+    <td class="calc-tickets">~${data.rows.reduce((a,r)=>a+r.retTix,0)}t retidos</td>
+  </tr>`;
+}
+
+// ===== COMPOSIÇÃO DA BASE =====
+function renderTags(){
+  const list = document.getElementById('tags-list');
+  if(list.innerHTML !== '') return; // already rendered
+  const maxTix = TAGS[0].tickets;
+  list.innerHTML = TAGS.map((t,i)=>{
+    const barW = Math.round(t.tickets/maxTix*100);
+    const pillClass = CLS_PILL[t.cls] || 'pill-gray';
+    const clsColor = CLS_BAR[t.cls] || '#999';
+    let pills = '';
+    if(t.mecanismo==='ids'){
+      pills += `<span class="tag-pill pill-green">lançamento ${Math.round(t.retLanc*100)}%</span>`;
+    } else if(t.mecanismo==='integracao'){
+      pills += `<span class="tag-pill pill-orange">lançamento ${Math.round(t.retLanc*100)}%</span>`;
+      pills += `<span class="tag-pill pill-green">alvo ${Math.round(t.retAlvo*100)}%</span>`;
+      if(t.apis.length>0){
+        t.apis.forEach(a=>{
+          pills += `<span class="tag-pill pill-api">🔗 ${a}</span>`;
+        });
+      }
+    } else if(t.mecanismo==='n3'||t.mecanismo==='ruido'){
+      pills += `<span class="tag-pill pill-purple">Humano sempre</span>`;
+    }
+    return `<div class="tag-row" id="tagrow-${i}" onclick="toggleTag(${i})">
+      <div class="tag-expand-btn" id="tagbtn-${i}">▶</div>
+      <div class="tag-main">
+        <div class="tag-name">${t.tag}</div>
+        <div class="tag-desc">${t.desc}</div>
+      </div>
+      <div class="tag-bar-area">
+        <div class="tag-bar-outer">
+          <div class="tag-bar-fill" style="width:${barW}%;background:${clsColor}"></div>
+        </div>
+        <div class="tag-pills">${pills}</div>
+      </div>
+      <div class="tag-pct-badge">
+        <span class="tag-pct">${(t.pct*100).toFixed(1)}%</span>
+        <span class="tag-class-badge ${pillClass}">${t.cls}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleTag(i){
+  const row = document.getElementById('tagrow-'+i);
+  const btn = document.getElementById('tagbtn-'+i);
+  row.classList.toggle('open');
+  btn.classList.toggle('open');
+  btn.textContent = row.classList.contains('open') ? '▼' : '▶';
+}
+
+// ===== MAPA DE INTEGRAÇÕES =====
+function renderMapa(){
+  renderMapaGrafo();
+  renderMapaLista();
+}
+
+function renderMapaGrafo(){
+  const leftEl = document.getElementById('mapa-left');
+  const rightEl = document.getElementById('mapa-right');
+  if(leftEl.innerHTML !== '') return;
+
+  // Topics that need API
+  const apiTags = TAGS.filter(t=>t.apis.length>0).sort((a,b)=>b.tickets-a.tickets);
+  // Endpoints
+  const endpoints = [
+    {name:"Consulta de parcelamento ativo", type:"R"},
+    {name:"Emissão de boleto / PIX", type:"R"},
+    {name:"Status de negociação", type:"R"},
+    {name:"Pagamento / antecipação de parcela", type:"W"},
+    {name:"Assinatura de contrato", type:"W"},
+    {name:"Cancelamento de parcelamento", type:"W"},
+    {name:"Reparcelamento / novo acordo", type:"W"},
+    {name:"Alteração de dados cadastrais", type:"W"},
+  ];
+
+  leftEl.innerHTML = apiTags.map((t,i)=>{
+    const clr = CLS_BAR[t.cls];
+    return `<div class="mapa-topic" id="mt-${i}" style="border-color:${clr}">
+      <span>${t.tag}</span>
+      <span class="mapa-topic-count" style="color:${clr};background:${clr}18">${t.tickets}t</span>
+    </div>`;
+  }).join('');
+
+  rightEl.innerHTML = endpoints.map((e,i)=>{
+    const bClass = e.type==='R' ? 'badge-r':'badge-w';
+    return `<div class="mapa-endpoint" id="ep-${i}">
+      <span class="endpoint-badge ${bClass}">${e.type}</span>
+      ${e.name}
+    </div>`;
+  }).join('');
+
+  // Draw SVG lines after render
+  setTimeout(()=>{
+    const svg = document.getElementById('mapa-svg');
+    const mid = document.getElementById('mapa-mid');
+    const midRect = mid.getBoundingClientRect();
+    const lines = [];
+    
+    apiTags.forEach((t,i)=>{
+      const lEl = document.getElementById('mt-'+i);
+      if(!lEl) return;
+      const lRect = lEl.getBoundingClientRect();
+      const ly = lRect.top + lRect.height/2 - midRect.top;
+      
+      // connect to endpoint based on api type
+      t.apis.forEach(api=>{
+        let epIdx = 0;
+        if(api.includes('write')){
+          if(t.tag.includes('pagar')||t.tag.includes('Antecipar')) epIdx=3;
+          else if(t.tag.includes('Assinar')) epIdx=4;
+          else if(t.tag.includes('Cancelar')) epIdx=5;
+          else if(t.tag.includes('Reparcel')) epIdx=6;
+          else epIdx=7;
+        } else {
+          if(t.tag.includes('Consultar')) epIdx=0;
+          else if(t.tag.includes('boleto')||t.tag.includes('PIX')||t.tag.includes('Segunda')) epIdx=1;
+          else epIdx=2;
+        }
+        const rEl = document.getElementById('ep-'+epIdx);
+        if(!rEl) return;
+        const rRect = rEl.getBoundingClientRect();
+        const ry = rRect.top + rRect.height/2 - midRect.top;
+        const w = midRect.width;
+        lines.push(`<path d="M0,${ly} C${w/2},${ly} ${w/2},${ry} ${w},${ry}" fill="none" stroke="#00844F40" stroke-width="1.5"/>`);
+      });
+    });
+    
+    const totalH = Math.max(
+      leftEl.getBoundingClientRect().height,
+      rightEl.getBoundingClientRect().height
+    ) + 20;
+    mid.style.minHeight = totalH + 'px';
+    svg.setAttribute('viewBox', `0 0 ${midRect.width} ${totalH}`);
+    svg.innerHTML = lines.join('');
+  }, 100);
+}
+
+function renderMapaLista(){
+  const el = document.getElementById('mapa-list-content');
+  if(el.innerHTML!=='') return;
+
+  // Group: needs API
+  const apiGroup = TAGS.filter(t=>t.apis.length>0).sort((a,b)=>b.tickets-a.tickets);
+  const idsGroup = TAGS.filter(t=>t.mecanismo==='ids').sort((a,b)=>b.tickets-a.tickets);
+  const humanoGroup = TAGS.filter(t=>t.mecanismo==='n3'||t.mecanismo==='ruido').sort((a,b)=>b.tickets-a.tickets);
+  const bloqueio = TAGS.filter(t=>t.mecanismo==='integracao'&&t.apis.length===0).sort((a,b)=>b.tickets-a.tickets);
+
+  el.innerHTML = `
+  <div class="mapa-group">
+    <div class="mapa-group-header">
+      <span>🔗 Requer API Voltz — ${apiGroup.length} temas</span>
+      <span>${apiGroup.reduce((a,t)=>a+t.tickets,0)} tickets</span>
+    </div>
+    ${apiGroup.map(t=>`
+    <div class="mapa-group-row">
+      <div style="display:flex;align-items:center;gap:8px;flex:1">
+        <div class="mapa-class-dot" style="background:${CLS_BAR[t.cls]}"></div>
+        <span style="font-weight:500">${t.tag}</span>
+        <span style="color:var(--subtext);font-size:12px">(${t.tickets}t)</span>
+      </div>
+      <div class="mapa-endpoints-wrap">
+        ${t.apis.map(a=>`<span class="mapa-ep-tag">${a.includes('write')?'✏':'👁'} ${a}</span>`).join('')}
+        <span style="font-size:11px;color:var(--subtext);margin-left:4px">lanç ${Math.round(t.retLanc*100)}% → alvo ${Math.round(t.retAlvo*100)}%</span>
+      </div>
+    </div>`).join('')}
+  </div>
+
+  <div class="mapa-group">
+    <div class="mapa-group-header">
+      <span>🔗 Visualização sem integração mapeada — ${bloqueio.length} temas</span>
+      <span>${bloqueio.reduce((a,t)=>a+t.tickets,0)} tickets</span>
+    </div>
+    ${bloqueio.map(t=>`
+    <div class="mapa-group-row">
+      <div style="display:flex;align-items:center;gap:8px;flex:1">
+        <div class="mapa-class-dot" style="background:${CLS_BAR[t.cls]}"></div>
+        <span style="font-weight:500">${t.tag}</span>
+        <span style="color:var(--subtext);font-size:12px">(${t.tickets}t)</span>
+      </div>
+      <span style="font-size:11px;color:var(--subtext)">precisa mapeamento de endpoint · lanç ${Math.round(t.retLanc*100)}% → alvo ${Math.round(t.retAlvo*100)}%</span>
+    </div>`).join('')}
+  </div>
+
+  <div class="mapa-group">
+    <div class="mapa-group-header">
+      <span>✅ Resolvível com IDS — ${idsGroup.length} temas</span>
+      <span>${idsGroup.reduce((a,t)=>a+t.tickets,0)} tickets</span>
+    </div>
+    ${idsGroup.map(t=>`
+    <div class="mapa-group-row">
+      <div style="display:flex;align-items:center;gap:8px;flex:1">
+        <div class="mapa-class-dot" style="background:${CLS_BAR[t.cls]}"></div>
+        <span style="font-weight:500">${t.tag}</span>
+        <span style="color:var(--subtext);font-size:12px">(${t.tickets}t)</span>
+      </div>
+      <span class="ids-pill">IDS · ${Math.round(t.retLanc*100)}%</span>
+    </div>`).join('')}
+  </div>
+
+  <div class="mapa-group">
+    <div class="mapa-group-header">
+      <span>🚫 Humano sempre — ${humanoGroup.length} temas</span>
+      <span>${humanoGroup.reduce((a,t)=>a+t.tickets,0)} tickets</span>
+    </div>
+    ${humanoGroup.map(t=>`
+    <div class="mapa-group-row">
+      <div style="display:flex;align-items:center;gap:8px;flex:1">
+        <div class="mapa-class-dot" style="background:${CLS_BAR[t.cls]}"></div>
+        <span style="font-weight:500">${t.tag}</span>
+        <span style="color:var(--subtext);font-size:12px">(${t.tickets}t)</span>
+      </div>
+      <span class="humano-pill">${t.cls}</span>
+    </div>`).join('')}
+  </div>`;
+}
+
+function setMapaView(v){
+  currentMapaView = v;
+  document.getElementById('btn-grafo').className='toggle-btn'+(v==='grafo'?' active':'');
+  document.getElementById('btn-lista').className='toggle-btn'+(v==='lista'?' active':'');
+  document.getElementById('mapa-grafo-view').style.display = v==='grafo'?'block':'none';
+  document.getElementById('mapa-lista-view').style.display = v==='lista'?'block':'none';
+  if(v==='lista') renderMapaLista();
+}
+
+// Init
+renderCalcTable('lanc');
+</script>
+</body>
+</html>
